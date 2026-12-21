@@ -7,6 +7,7 @@
 #include "Settings.h"
 #include "SettingsWidgets.h"
 #include "Style.h"
+#include "SupportDialog.h"
 #include "Theme.h"
 #include "TranslateText.h"
 
@@ -1139,6 +1140,9 @@ QWidget* SettingsDialog::buildAbout()
     auto* gh = new QPushButton(QCoreApplication::translate("QingYing", "打开 GitHub"));
     addRow(c, QCoreApplication::translate("QingYing", "项目主页"), QString::fromLatin1(kRepoUrl).mid(8), gh);
     connect(gh, &QPushButton::clicked, this, [] { QDesktopServices::openUrl(QUrl(QString::fromLatin1(kRepoUrl))); });
+    auto* support = new QPushButton(QCoreApplication::translate("QingYing", "赞赏支持"));
+    addRow(c, QCoreApplication::translate("QingYing", "请我喝杯咖啡"), QCoreApplication::translate("QingYing", "微信支付 5 元，完全自愿"), support);
+    connect(support, &QPushButton::clicked, this, &SupportDialog::showWindow);
     auto* logs = new QPushButton(QCoreApplication::translate("QingYing", "打开日志文件夹"));
     addRow(c, QCoreApplication::translate("QingYing", "日志"), QCoreApplication::translate("QingYing", "反馈问题时可附上日志与崩溃转储"), logs);
     connect(logs, &QPushButton::clicked, this, [] {

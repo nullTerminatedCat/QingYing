@@ -1723,5 +1723,37 @@
         <source>AI 已就绪，可以继续。</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>赞赏支持</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>请我喝杯咖啡</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>微信支付 5 元，完全自愿</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>青影 · 赞赏支持</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>赞赏完全自愿，不影响任何功能的使用。</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>收款码加载失败，请重新下载完整程序。</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>微信支付收款码，5 元</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>微信扫一扫 · 固定 5 元</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 </TS>

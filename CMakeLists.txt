@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(QingYing VERSION 0.7.3 LANGUAGES CXX)
+project(QingYing VERSION 0.7.4 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -43,6 +43,7 @@ qt_add_executable(QingYing WIN32
     src/PinWindow.cpp src/PinWindow.h
     src/SettingsDialog.cpp src/SettingsDialog.h
     src/SettingsWidgets.cpp src/SettingsWidgets.h
+    src/SupportDialog.cpp src/SupportDialog.h
     src/History.cpp src/History.h
     src/HistoryWindow.cpp src/HistoryWindow.h
     src/ScrollCapture.cpp src/ScrollCapture.h
@@ -89,6 +90,7 @@ else()
     message(WARNING "qtbase_zh_CN.qm not found; Qt dialogs will not be translated")
 endif()
 qt_add_resources(QingYing "app_icons" PREFIX "/" FILES resources/QingYing.ico resources/QingYing.png)
+qt_add_resources(QingYing "sponsor" PREFIX "/sponsor" BASE docs/sponsor FILES docs/sponsor/wechat-pay.jpg)
 qt_add_resources(QingYing "ui_images" PREFIX "/ui" BASE resources/ui FILES
     resources/ui/chevron-up.png resources/ui/chevron-up@2x.png resources/ui/chevron-down.png resources/ui/chevron-down@2x.png)
 

@@ -4,18 +4,19 @@
 
 简洁、好看的 Windows 桌面截图工具。靛蓝主色、悬浮圆角工具条，只在需要时出现二级选项。
 
-> 当前版本：0.7.3（AI 改文案一键芯片、Enter 提问、Ctrl+1..4 / Esc）。安装包见下方 Gitee / GitHub Releases。
+> 当前版本 [0.7.4](https://github.com/nullTerminatedCat/QingYing/releases/tag/v0.7.4) 新增「赞赏支持」，所有功能继续免费使用。
+> [下载安装包](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.4/QingYing-0.7.4-windows-x64-setup.exe) · [下载免安装 ZIP](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.4/QingYing-0.7.4-windows-x64-portable.zip)
 >
-> **国内下载（推荐，免翻墙）**
+> **国内下载（Gitee 0.7.3）**
 > - 安装包直链：[QingYing-0.7.3-windows-x64-setup.exe](https://gitee.com/liner123/qing-ying/releases/download/v0.7.3/QingYing-0.7.3-windows-x64-setup.exe)
 > - 免安装 ZIP：[QingYing-0.7.3-windows-x64-portable.zip](https://gitee.com/liner123/qing-ying/releases/download/v0.7.3/QingYing-0.7.3-windows-x64-portable.zip)
 > - 全部版本：[Gitee Releases](https://gitee.com/liner123/qing-ying/releases)
 >
-> GitHub 镜像同步；应用内「检查更新」仍使用 GitHub Releases。
+> 应用内「检查更新」使用 GitHub Releases。
 
 ## 功能
 
-- **托盘常驻**：单击托盘图标截图；右键菜单包含截图、设置、开机自启、关于、退出
+- **托盘常驻**：单击托盘图标截图；右键菜单包含截图、设置、开机自启、关于、赞赏支持、退出
 - **全局热键**：截图默认 `Ctrl+Alt+A`，录屏默认 `Ctrl+Alt+R`，识别并翻译默认 `F`，均可在设置中修改，被占用或彼此冲突时会提示
 - **区域截图**
   - 冻结所有显示器，每块屏幕按各自 DPI 像素精确截取
@@ -132,7 +133,9 @@ Invoke-WebRequest "$base/paddle/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile/ppocr_keys_v
 
 ## 下载
 
-**国内下载（推荐）：**
+**GitHub 0.7.4** · [安装包](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.4/QingYing-0.7.4-windows-x64-setup.exe) · [免安装 ZIP](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.4/QingYing-0.7.4-windows-x64-portable.zip) · [SHA256 校验和](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.4/SHA256SUMS-0.7.4-x64.txt)
+
+**国内下载（Gitee 0.7.3）**
 
 - 安装包直链：[QingYing-0.7.3-windows-x64-setup.exe](https://gitee.com/liner123/qing-ying/releases/download/v0.7.3/QingYing-0.7.3-windows-x64-setup.exe)
 - 免安装 ZIP：[QingYing-0.7.3-windows-x64-portable.zip](https://gitee.com/liner123/qing-ying/releases/download/v0.7.3/QingYing-0.7.3-windows-x64-portable.zip)
@@ -197,7 +200,9 @@ docs/design/          UI 设计稿与规范
 
 ## 赞助
 
-青影免费开源。如果觉得好用，扫码请我喝杯咖啡就行。
+青影免费开源，赞赏完全自愿，不影响任何功能的使用。
+
+右键点击托盘图标，选择「赞赏支持」，或在「设置 → 关于与更新」中点击「赞赏支持」，即可查看微信收款码（固定 5 元）。收款码已内嵌在程序中，离线也能查看。
 
 <p align="center"><img src="docs/sponsor/wechat-pay.jpg" alt="微信支付收款码" width="220"></p>
 
@@ -226,7 +231,9 @@ QingYing (青影) is a simple, good-looking screenshot tool for Windows: an indi
 - Auto-update with release notes and SHA-256 verification; the portable build opens the release page instead
 - Optional upload (off by default): SM.MS, Imgur, or custom HTTP multipart. The link is copied to the clipboard, and secrets are encrypted with Windows DPAPI.
 
-**Download (China, recommended):**
+**GitHub 0.7.4** · [Setup](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.4/QingYing-0.7.4-windows-x64-setup.exe) · [Portable ZIP](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.4/QingYing-0.7.4-windows-x64-portable.zip) · [SHA256 checksums](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.4/SHA256SUMS-0.7.4-x64.txt)
+
+**Download in China (Gitee 0.7.3)**
 - Setup: [QingYing-0.7.3-windows-x64-setup.exe](https://gitee.com/liner123/qing-ying/releases/download/v0.7.3/QingYing-0.7.3-windows-x64-setup.exe)
 - Portable: [QingYing-0.7.3-windows-x64-portable.zip](https://gitee.com/liner123/qing-ying/releases/download/v0.7.3/QingYing-0.7.3-windows-x64-portable.zip)
 - All releases: [Gitee Releases](https://gitee.com/liner123/qing-ying/releases)
@@ -247,7 +254,9 @@ powershell -ExecutionPolicy Bypass -File scripts/build.ps1 -QtDir C:/Qt/6.9.1/ms
 
 ## Sponsor
 
-QingYing is free and open source. If it helped you, a coffee via WeChat Pay is welcome.
+QingYing is free and open source. Tips are optional and all features are free.
+
+Choose **Support the author** from the tray menu or **Settings → About & Updates** to see the WeChat Pay QR code for a fixed ¥5 tip. The code is built into the app and can be viewed offline.
 
 <p align="center"><img src="docs/sponsor/wechat-pay.jpg" alt="WeChat Pay QR" width="220"></p>
 

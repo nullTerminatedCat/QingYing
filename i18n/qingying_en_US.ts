@@ -2218,5 +2218,37 @@ Press the capture hotkey or click the tray icon to take one</translation>
         <source>截图秒答和改文案共用这里的地址、密钥和模型。没有识别到文字，或问题为空时不会请求，也不会改用 MyMemory。</source>
         <translation>Ask and Rewrite use this base URL, key, and model. If no text is recognized, or the question is empty, nothing is sent and MyMemory is not used.</translation>
     </message>
+    <message>
+        <source>赞赏支持</source>
+        <translation>Support the author</translation>
+    </message>
+    <message>
+        <source>请我喝杯咖啡</source>
+        <translation>Buy me a coffee</translation>
+    </message>
+    <message>
+        <source>微信支付 5 元，完全自愿</source>
+        <translation>Optional ¥5 tip via WeChat Pay</translation>
+    </message>
+    <message>
+        <source>青影 · 赞赏支持</source>
+        <translation>QingYing · Support the author</translation>
+    </message>
+    <message>
+        <source>赞赏完全自愿，不影响任何功能的使用。</source>
+        <translation>Tips are optional. All features are free.</translation>
+    </message>
+    <message>
+        <source>收款码加载失败，请重新下载完整程序。</source>
+        <translation>Could not load the QR code. Please download the full app again.</translation>
+    </message>
+    <message>
+        <source>微信支付收款码，5 元</source>
+        <translation>WeChat Pay QR code for 5 yuan</translation>
+    </message>
+    <message>
+        <source>微信扫一扫 · 固定 5 元</source>
+        <translation>Scan with WeChat · ¥5 fixed</translation>
+    </message>
 </context>
 </TS>

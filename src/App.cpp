@@ -25,6 +25,7 @@
 #include "ScreenGrabber.h"
 #include "Settings.h"
 #include "SettingsDialog.h"
+#include "SupportDialog.h"
 #include <QPointer>
 
 #include <QApplication>
@@ -234,6 +235,7 @@ void App::buildMenu()
     connect(m_autoAct, &QAction::toggled, this, [](bool on) { Settings::setAutostart(on); });
     m_menu->addAction(QCoreApplication::translate("QingYing", "检查更新"), this, [this] { m_updater->check(true); });
     m_menu->addAction(QCoreApplication::translate("QingYing", "关于青影"), this, &App::showAbout);
+    m_menu->addAction(QCoreApplication::translate("QingYing", "赞赏支持"), this, &SupportDialog::showWindow);
     m_menu->addSeparator();
     m_menu->addAction(QCoreApplication::translate("QingYing", "退出"), qApp, [this] {
         QWidget* aw = QApplication::activeWindow();
@@ -375,6 +377,8 @@ void App::writeSmokeReport()
                        QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel);
         mb.grab().save(dir + QStringLiteral("/msgbox.png"));
         m_menu->grab().save(dir + QStringLiteral("/tray.png"));
+        SupportDialog support;
+        support.grab().save(dir + QStringLiteral("/support.png"));
         f.write(QStringLiteral("shots=%1\n").arg(dir).toUtf8());
     }
     if (qEnvironmentVariableIsSet("QINGYING_SMOKE_UPDATE")) {
