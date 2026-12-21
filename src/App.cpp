@@ -109,44 +109,23 @@ App::App()
     connect(&m_recordHotkey, &HotkeyManager::activated, this, &App::onRecordHotkey);
     connect(&m_ocrTrHotkey, &HotkeyManager::activated, this, &App::onOcrTranslateHotkey);
     connect(&m_askHotkey, &HotkeyManager::activated, this, &App::onAskHotkey);
-    const QKeySequence hk = Settings::hotkey();
-    const QKeySequence rhk = Settings::recordHotkey();
-    const QKeySequence thk = Settings::ocrTranslateHotkey();
-    const QKeySequence ahk = Settings::askHotkey();
-    const bool ok = m_hotkey.setHotkey(hk);
-    const bool rok = m_recordHotkey.setHotkey(rhk);
-    const bool tok = thk != hk && thk != rhk && thk != ahk && m_ocrTrHotkey.setHotkey(thk);
-    const bool aok = ahk != hk && ahk != rhk && ahk != thk && m_askHotkey.setHotkey(ahk);
-    updateMenu();
-    const QString hkText = hk.toString(QKeySequence::NativeText);
-    const QString rhkText = rhk.toString(QKeySequence::NativeText);
+    const bool noConflicts = registerHotkeys();
+    const QString hkText = m_hotkey.current().toString(QKeySequence::NativeText);
+    const QString rhkText = m_recordHotkey.current().toString(QKeySequence::NativeText);
     const bool firstRun = !Settings::welcomed() && !qEnvironmentVariableIsSet("QINGYING_SMOKE_REPORT");
-    if (ok && firstRun) {
-        Settings::setWelcomed(true);
-        m_welcomePending = true;
-        m_tray->showMessage(QCoreApplication::translate("QingYing", "欢迎使用青影"),
-                            QCoreApplication::translate("QingYing", "按 %1 截图，%2 录屏；右键托盘可钉图、查看历史。点击此提示打开设置。").arg(hkText, rhkText),
-                            appIcon(), 10000);
-    } else if (ok)
-        m_tray->showMessage(QCoreApplication::translate("QingYing", "青影已在后台运行"),
-                            QCoreApplication::translate("QingYing", "按 %1 截图 · %2 录屏").arg(hkText, rhkText),
-                            appIcon(), 3000);
-    else
-        m_tray->showMessage(QCoreApplication::translate("QingYing", "快捷键冲突"),
-                            QCoreApplication::translate("QingYing", "%1 已被其他程序占用，请在设置中更换。也可单击托盘图标截图。").arg(hkText),
-                            QSystemTrayIcon::Warning, 6000);
-    if (ok && !rok)
-        m_tray->showMessage(QCoreApplication::translate("QingYing", "录屏热键冲突"),
-                            QCoreApplication::translate("QingYing", "%1 已被占用，请在设置中更换录屏热键。").arg(rhkText),
-                            QSystemTrayIcon::Warning, 6000);
-    if (!tok)
-        m_tray->showMessage(QCoreApplication::translate("QingYing", "识别并翻译热键冲突"),
-                            QCoreApplication::translate("QingYing", "%1 已被占用，请在设置中更换识别并翻译热键。").arg(thk.toString(QKeySequence::NativeText)),
-                            QSystemTrayIcon::Warning, 6000);
-    if (!aok)
-        m_tray->showMessage(QCoreApplication::translate("QingYing", "截图秒答热键冲突"),
-                            QCoreApplication::translate("QingYing", "%1 已被占用，请在设置中更换截图秒答热键。").arg(ahk.toString(QKeySequence::NativeText)),
-                            QSystemTrayIcon::Warning, 6000);
+    if (noConflicts && m_hotkey.isRegistered() && m_recordHotkey.isRegistered()) {
+        if (firstRun) {
+            Settings::setWelcomed(true);
+            m_welcomePending = true;
+            m_tray->showMessage(QCoreApplication::translate("QingYing", "欢迎使用青影"),
+                                QCoreApplication::translate("QingYing", "按 %1 截图，%2 录屏；右键托盘可钉图、查看历史。点击此提示打开设置。").arg(hkText, rhkText),
+                                appIcon(), 10000);
+        } else {
+            m_tray->showMessage(QCoreApplication::translate("QingYing", "青影已在后台运行"),
+                                QCoreApplication::translate("QingYing", "按 %1 截图 · %2 录屏").arg(hkText, rhkText),
+                                appIcon(), 3000);
+        }
+    }
     writeSmokeReport();
     if (qEnvironmentVariableIsSet("QINGYING_SMOKE_EDIT") && qEnvironmentVariableIsSet("QINGYING_SMOKE_REPORT")) {
         // 在报告写完之后再运行（报告生成期间可能有嵌套事件循环，提前运行会与报告文件写入交错）
@@ -446,59 +425,61 @@ void App::writeSmokeReport()
 
 void App::updateMenu()
 {
-    m_captureAct->setText(QCoreApplication::translate("QingYing", "截图\t%1").arg(Settings::hotkey().toString(QKeySequence::NativeText)));
+    const QString capture = Settings::hotkey().toString(QKeySequence::NativeText);
+    const QString record = Settings::recordHotkey().toString(QKeySequence::NativeText);
+    m_captureAct->setText(capture.isEmpty() ? QCoreApplication::translate("QingYing", "截图")
+                                            : QCoreApplication::translate("QingYing", "截图\t%1").arg(capture));
     if (m_recordAct)
-        m_recordAct->setText(QCoreApplication::translate("QingYing", "录制 MP4\t%1").arg(Settings::recordHotkey().toString(QKeySequence::NativeText)));
+        m_recordAct->setText(record.isEmpty() ? QCoreApplication::translate("QingYing", "录制 MP4")
+                                              : QCoreApplication::translate("QingYing", "录制 MP4\t%1").arg(record));
     const int pins = PinWindow::all().size();
     m_pinMenu->setTitle(pins ? QCoreApplication::translate("QingYing", "钉图（%1）").arg(pins) : QCoreApplication::translate("QingYing", "钉图"));
     m_pinMenu->setEnabled(pins > 0);
     const QSignalBlocker b(m_autoAct);
     m_autoAct->setChecked(Settings::autostart());
+    const QString unset = QCoreApplication::translate("QingYing", "未设置");
     m_tray->setToolTip(QCoreApplication::translate("QingYing", "青影 · 截图 %1 · 录屏 %2")
-                           .arg(Settings::hotkey().toString(QKeySequence::NativeText),
-                                Settings::recordHotkey().toString(QKeySequence::NativeText)));
+                           .arg(capture.isEmpty() ? unset : capture, record.isEmpty() ? unset : record));
 }
 
-bool App::applyHotkey(const QKeySequence& seq)
+bool App::applyHotkey(HotkeyManager& target, const QKeySequence& seq)
 {
-    if (seq == Settings::recordHotkey() || seq == m_recordHotkey.current()) return false;
-    if (seq == Settings::ocrTranslateHotkey() || seq == m_ocrTrHotkey.current()) return false;
-    if (seq == Settings::askHotkey() || seq == m_askHotkey.current()) return false;
-    const QKeySequence old = m_hotkey.current();
-    if (m_hotkey.isRegistered() && old == seq) return true;
-    if (m_hotkey.setHotkey(seq)) {
-        updateMenu();
-        return true;
+    for (auto* other : {&m_hotkey, &m_recordHotkey, &m_ocrTrHotkey, &m_askHotkey}) {
+        if (other != &target && other->isRegistered() && other->current() == seq) {
+            target.unregister();
+            return false;
+        }
     }
-    if (!old.isEmpty()) m_hotkey.setHotkey(old);
-    return false;
+    return target.setHotkey(seq);
 }
 
-bool App::applyRecordHotkey(const QKeySequence& seq)
+bool App::registerHotkeys()
 {
-    if (seq == Settings::hotkey() || seq == m_hotkey.current()) return false;
-    if (seq == Settings::ocrTranslateHotkey() || seq == m_ocrTrHotkey.current()) return false;
-    if (seq == Settings::askHotkey() || seq == m_askHotkey.current()) return false;
-    const QKeySequence old = m_recordHotkey.current();
-    if (m_recordHotkey.isRegistered() && old == seq) return true;
-    if (m_recordHotkey.setHotkey(seq)) {
-        updateMenu();
-        return true;
+    // 启动和结束快捷键录入时都只尝试原组合。冲突后保存空值，避免下次恢复默认键。
+    QStringList conflicts;
+    auto bind = [this, &conflicts](HotkeyManager& target, const QKeySequence& seq,
+                                   void (*save)(const QKeySequence&), const QString& name) {
+        if (seq.isEmpty()) return;
+        // 不再注册旧配置中的单键，避免拦截正常输入。
+        if (!HotkeyManager::isCombination(seq)) {
+            save({});
+            return;
+        }
+        if (applyHotkey(target, seq)) return;
+        save({});
+        conflicts << name + QStringLiteral(" (") + seq.toString(QKeySequence::NativeText) + QLatin1Char(')');
+    };
+    bind(m_hotkey, Settings::hotkey(), Settings::setHotkey, QCoreApplication::translate("QingYing", "截图"));
+    bind(m_recordHotkey, Settings::recordHotkey(), Settings::setRecordHotkey, QCoreApplication::translate("QingYing", "录屏"));
+    bind(m_ocrTrHotkey, Settings::ocrTranslateHotkey(), Settings::setOcrTranslateHotkey, QCoreApplication::translate("QingYing", "识别并翻译"));
+    bind(m_askHotkey, Settings::askHotkey(), Settings::setAskHotkey, QCoreApplication::translate("QingYing", "截图秒答"));
+    updateMenu();
+    if (!conflicts.isEmpty()) {
+        m_tray->showMessage(QCoreApplication::translate("QingYing", "快捷键冲突"),
+                            QCoreApplication::translate("QingYing", "%1 已被占用，快捷键已清空。可在设置中重新指定。").arg(conflicts.join(QStringLiteral(", "))),
+                            QSystemTrayIcon::Warning, 6000);
     }
-    if (!old.isEmpty()) m_recordHotkey.setHotkey(old);
-    return false;
-}
-
-bool App::applyOcrTranslateHotkey(const QKeySequence& seq)
-{
-    if (seq == Settings::hotkey() || seq == m_hotkey.current()) return false;
-    if (seq == Settings::recordHotkey() || seq == m_recordHotkey.current()) return false;
-    if (seq == Settings::askHotkey() || seq == m_askHotkey.current()) return false;
-    const QKeySequence old = m_ocrTrHotkey.current();
-    if (m_ocrTrHotkey.isRegistered() && old == seq) return true;
-    if (m_ocrTrHotkey.setHotkey(seq)) return true;
-    if (!old.isEmpty()) m_ocrTrHotkey.setHotkey(old);
-    return false;
+    return conflicts.isEmpty();
 }
 
 void App::onOcrTranslateHotkey()
@@ -510,18 +491,6 @@ void App::onOcrTranslateHotkey()
         m_tray->showMessage(QCoreApplication::translate("QingYing", "识别并翻译"),
                             QCoreApplication::translate("QingYing", "请先框选区域，再按 %1。").arg(Settings::ocrTranslateHotkey().toString(QKeySequence::NativeText)),
                             appIcon(), 3000);
-}
-
-bool App::applyAskHotkey(const QKeySequence& seq)
-{
-    if (seq == Settings::hotkey() || seq == m_hotkey.current()) return false;
-    if (seq == Settings::recordHotkey() || seq == m_recordHotkey.current()) return false;
-    if (seq == Settings::ocrTranslateHotkey() || seq == m_ocrTrHotkey.current()) return false;
-    const QKeySequence old = m_askHotkey.current();
-    if (m_askHotkey.isRegistered() && old == seq) return true;
-    if (m_askHotkey.setHotkey(seq)) return true;
-    if (!old.isEmpty()) m_askHotkey.setHotkey(old);
-    return false;
 }
 
 void App::onAskHotkey()
@@ -640,6 +609,9 @@ void App::startCapture(int mode)
 {
     if (!m_overlays.isEmpty() || m_busy) return;
     if (m_settings && m_settings->isVisible()) return;
+    ScreenGrabber::CursorSnapshot cursor;
+    if (CaptureMode(mode) == CaptureMode::Normal && !m_edit.pending && Settings::captureCursor())
+        cursor = ScreenGrabber::CursorSnapshot::current();
     m_detector.snapshot();
 
     // 先冻结所有显示器，再显示遮罩
@@ -651,7 +623,7 @@ void App::startCapture(int mode)
     QList<Shot> shots;
     for (QScreen* s : QGuiApplication::screens()) {
         const QRect mon = ScreenGrabber::monitorRect(s);
-        QImage img = ScreenGrabber::grab(mon);
+        QImage img = ScreenGrabber::grab(mon, cursor);
         if (img.isNull()) continue;
         img.setDevicePixelRatio(qreal(mon.width()) / s->geometry().width());
         shots.append({s, mon, img});
@@ -784,8 +756,10 @@ void App::timedTick()
     if (!m_overlays.isEmpty()) return; // 正在截图时跳过本次
     const QList<QScreen*> screens = QGuiApplication::screens();
     const QString base = Settings::defaultFilePath();
+    ScreenGrabber::CursorSnapshot cursor;
+    if (Settings::captureCursor()) cursor = ScreenGrabber::CursorSnapshot::current();
     for (int i = 0; i < screens.size(); ++i) {
-        const QImage img = ScreenGrabber::grab(ScreenGrabber::monitorRect(screens[i]));
+        const QImage img = ScreenGrabber::grab(ScreenGrabber::monitorRect(screens[i]), cursor);
         if (img.isNull()) continue;
         QFileInfo fi(base);
         QString path = screens.size() > 1 ? fi.dir().filePath(QStringLiteral("%1_%2.%3").arg(fi.completeBaseName()).arg(i + 1).arg(fi.suffix())) : base;
@@ -819,10 +793,10 @@ void App::openSettings()
         m_settings->activateWindow();
         return;
     }
-    m_settings = new SettingsDialog([this](const QKeySequence& k) { return applyHotkey(k); },
-                                    [this](const QKeySequence& k) { return applyRecordHotkey(k); },
-                                    [this](const QKeySequence& k) { return applyOcrTranslateHotkey(k); },
-                                    [this](const QKeySequence& k) { return applyAskHotkey(k); });
+    m_settings = new SettingsDialog([this](const QKeySequence& k) { return applyHotkey(m_hotkey, k); },
+                                    [this](const QKeySequence& k) { return applyHotkey(m_recordHotkey, k); },
+                                    [this](const QKeySequence& k) { return applyHotkey(m_ocrTrHotkey, k); },
+                                    [this](const QKeySequence& k) { return applyHotkey(m_askHotkey, k); });
     m_settings->setAttribute(Qt::WA_DeleteOnClose);
     m_settings->setCheckUpdate([this] { m_updater->check(true); });
     m_settings->setSuspendHotkey([this](bool on) {
@@ -832,10 +806,7 @@ void App::openSettings()
             m_ocrTrHotkey.unregister();
             m_askHotkey.unregister();
         } else {
-            if (!m_hotkey.isRegistered()) m_hotkey.setHotkey(Settings::hotkey());
-            if (!m_recordHotkey.isRegistered()) m_recordHotkey.setHotkey(Settings::recordHotkey());
-            if (!m_ocrTrHotkey.isRegistered()) m_ocrTrHotkey.setHotkey(Settings::ocrTranslateHotkey());
-            if (!m_askHotkey.isRegistered()) m_askHotkey.setHotkey(Settings::askHotkey());
+            registerHotkeys();
         }
     });
     connect(m_settings, &SettingsDialog::changed, this, &App::updateMenu);

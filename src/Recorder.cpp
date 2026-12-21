@@ -1,6 +1,7 @@
 #define _CRT_SECURE_NO_WARNINGS
 #include <QCoreApplication>
 #include "Recorder.h"
+#include "ScreenGrabber.h"
 
 #include <QDir>
 #include <QElapsedTimer>
@@ -514,18 +515,6 @@ private:
     DXGI_OUTDUPL_POINTER_SHAPE_INFO m_shapeInfo{};
 };
 
-void drawCursor(HDC dc, const QPoint& origin)
-{
-    CURSORINFO ci{};
-    ci.cbSize = sizeof(ci);
-    if (!GetCursorInfo(&ci) || !(ci.flags & CURSOR_SHOWING)) return;
-    ICONINFO ii{};
-    if (!GetIconInfo(ci.hCursor, &ii)) return;
-    DrawIconEx(dc, ci.ptScreenPos.x - int(ii.xHotspot) - origin.x(), ci.ptScreenPos.y - int(ii.yHotspot) - origin.y(),
-               ci.hCursor, 0, 0, 0, nullptr, DI_NORMAL);
-    if (ii.hbmMask) DeleteObject(ii.hbmMask);
-    if (ii.hbmColor) DeleteObject(ii.hbmColor);
-}
 }
 
 Recorder::Recorder(const QRect& region, Format format, int fps, bool cursor, const QString& path)
@@ -646,7 +635,7 @@ void Recorder::run()
             m_backend = QStringLiteral("dxgi+gdi");
         }
         if (!dxgi) BitBlt(mem, 0, 0, w, h, screen, m_region.x(), m_region.y(), SRCCOPY);
-        if (m_cursor && !dxgi) drawCursor(mem, m_region.topLeft()); // DXGI 模式下指针由帧信息绘制
+        if (m_cursor && !dxgi) ScreenGrabber::CursorSnapshot::current().draw(mem, m_region.topLeft());
         GdiFlush();
         if (!sink->write(static_cast<const uchar*>(bits), w * 4, t)) {
             m_error = QCoreApplication::translate("QingYing", "写入视频帧失败");

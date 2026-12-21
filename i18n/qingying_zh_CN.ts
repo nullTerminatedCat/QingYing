@@ -678,6 +678,18 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>框选后识别文字并自动翻译。翻译未开启或调用失败时仍完成识别并提示。默认 Alt+F</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>截图时包含鼠标指针</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>保留截图开始时的指针位置，滚动长截图除外</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../src/App.cpp" line="+65"/>
         <source>截图已保存</source>
         <translation type="unfinished"></translation>
@@ -1239,7 +1251,7 @@
     </message>
     <message>
         <location filename="../src/SettingsDialog.cpp" line="-148"/>
-        <source>%1 已被其他程序占用，请换一个组合</source>
+        <source>%1 已被占用，快捷键已清空。可在设置中重新指定。</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1444,7 +1456,7 @@
     </message>
     <message>
         <location line="-63"/>
-        <source>点击后按下新的组合键，Esc 取消</source>
+        <source>点击后按下组合键，Esc 取消，退格键或 Delete 清空</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

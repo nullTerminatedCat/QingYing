@@ -8,16 +8,17 @@ class QColor;
 class QDateTime;
 
 namespace Settings {
+// 仅配置项不存在时使用默认值，保存空序列表示未设置。
 QKeySequence defaultHotkey();
 QKeySequence hotkey();
 void setHotkey(const QKeySequence& seq);
 QKeySequence defaultRecordHotkey();
 QKeySequence recordHotkey();
 void setRecordHotkey(const QKeySequence& seq);
-QKeySequence defaultOcrTranslateHotkey(); // 单键 F；仅未保存过该热键时使用
+QKeySequence defaultOcrTranslateHotkey();
 QKeySequence ocrTranslateHotkey();
 void setOcrTranslateHotkey(const QKeySequence& seq);
-QKeySequence defaultAskHotkey(); // Ctrl+Alt+D，不占用截图的 Ctrl+Alt+A，也不占用 F
+QKeySequence defaultAskHotkey();
 QKeySequence askHotkey();
 void setAskHotkey(const QKeySequence& seq);
 QString saveDir();
@@ -32,6 +33,8 @@ int historySize();
 void setHistorySize(int n);
 QString defaultAction(); // "copy" / "save" / "pin"
 void setDefaultAction(const QString& a);
+bool captureCursor();
+void setCaptureCursor(bool on);
 QString colorFormat(); // hex / hexlower / hexa / rgb / rgba / rgbplain / hsl / hsv / bgr
 void setColorFormat(const QString& f);
 QString formatColor(const QColor& c);

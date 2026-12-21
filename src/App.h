@@ -36,10 +36,8 @@ public:
     void showAbout();
 
 private:
-    bool applyHotkey(const QKeySequence& seq);
-    bool applyRecordHotkey(const QKeySequence& seq);
-    bool applyOcrTranslateHotkey(const QKeySequence& seq);
-    bool applyAskHotkey(const QKeySequence& seq);
+    bool registerHotkeys();
+    bool applyHotkey(HotkeyManager& target, const QKeySequence& seq);
     void onRecordHotkey();
     void onOcrTranslateHotkey();
     void onAskHotkey();

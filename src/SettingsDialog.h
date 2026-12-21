@@ -33,6 +33,7 @@ public:
 signals:
     void languageChanged(); // 界面语言已切换，调用方负责重建窗口
     void changed();         // 任一设置被修改
+    void hotkeysResumed();
 
 private:
     QWidget* buildGeneral();
@@ -61,13 +62,9 @@ private:
     QListWidget* m_nav = nullptr;
     QStackedWidget* m_stack = nullptr;
     HotkeyEdit* m_hotkey = nullptr;
-    QLabel* m_hotkeyHint = nullptr;
     HotkeyEdit* m_recordHotkey = nullptr;
-    QLabel* m_recordHotkeyHint = nullptr;
     HotkeyEdit* m_ocrTrHotkey = nullptr;
-    QLabel* m_ocrTrHotkeyHint = nullptr;
     HotkeyEdit* m_askHotkey = nullptr;
-    QLabel* m_askHotkeyHint = nullptr;
     QLineEdit* m_dir = nullptr;
     QLabel* m_dirHint = nullptr;
     QLineEdit* m_pattern = nullptr;

@@ -4,8 +4,8 @@
 
 简洁、好看的 Windows 桌面截图工具。靛蓝主色、悬浮圆角工具条，只在需要时出现二级选项。
 
-> 当前版本 [0.7.4](https://github.com/nullTerminatedCat/QingYing/releases/tag/v0.7.4) 新增「赞赏支持」，所有功能继续免费使用。
-> [下载安装包](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.4/QingYing-0.7.4-windows-x64-setup.exe) · [下载免安装 ZIP](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.4/QingYing-0.7.4-windows-x64-portable.zip)
+> 当前版本 [0.7.5](https://github.com/nullTerminatedCat/QingYing/releases/tag/v0.7.5) 支持截图时包含鼠标指针。「识别并翻译」默认快捷键改为 `Alt+F`，快捷键冲突时会留空。
+> [下载安装包](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.5/QingYing-0.7.5-windows-x64-setup.exe) · [下载免安装 ZIP](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.5/QingYing-0.7.5-windows-x64-portable.zip)
 >
 > **国内下载（Gitee 0.7.3）**
 > - 安装包直链：[QingYing-0.7.3-windows-x64-setup.exe](https://gitee.com/liner123/qing-ying/releases/download/v0.7.3/QingYing-0.7.3-windows-x64-setup.exe)
@@ -17,7 +17,7 @@
 ## 功能
 
 - **托盘常驻**：单击托盘图标截图；右键菜单包含截图、设置、开机自启、关于、赞赏支持、退出
-- **全局热键**：截图默认 `Ctrl+Alt+A`，录屏默认 `Ctrl+Alt+R`，识别并翻译默认 `F`，均可在设置中修改，被占用或彼此冲突时会提示
+- **全局热键**：截图默认 `Ctrl+Alt+A`，录屏默认 `Ctrl+Alt+R`，识别并翻译默认 `Alt+F`，截图秒答默认 `Ctrl+Alt+D`。只支持组合键，冲突时该项会清空。可在「设置 → 常规」重新指定，录入时按退格键或 Delete 清空。
 - **区域截图**
   - 冻结所有显示器，每块屏幕按各自 DPI 像素精确截取
   - 自动识别光标下的窗口和控件，单击即可选中；`Tab` 切换"窗口 / 窗口+控件"识别
@@ -29,12 +29,13 @@
 - **钉图增强**：右键菜单旋转（`R` / `Shift+R`）、水平翻转（`H`）；托盘「钉图」子菜单可全部显示 / 隐藏 / 关闭
 - **钉图再编辑**：钉图右键「编辑标注」或按 `E`，在原位置打开截图编辑器继续标注；完成后替换原钉图，取消则恢复
 - **历史再编辑**：历史记录窗口「编辑标注」，在屏幕中央打开编辑器
+- **鼠标指针**：在「设置 → 截图」中打开「截图时包含鼠标指针」（默认关闭）。普通、延时和定时截图会保留画面冻结时的指针，框选时移动鼠标不会改变图中指针的位置。滚动长截图不包含指针，录屏可单独设置。
 - **延时截图**：托盘「延时截图」→ 3 / 5 / 10 秒
 - **定时截图**：托盘「定时截图」→ 每 10 秒 / 30 秒 / 1 分钟 / 5 分钟自动保存全屏截图（多显示器各存一张）到保存位置，再选「停止定时截图」结束
 - **长截图（滚动）**：框选后点工具条「长截图」或按 `L`（或托盘「长截图」后框选再按 Enter），自动向选区发送滚轮并按重叠区域拼接；识别静态固定顶栏 / 底栏，最终各保留一份；单击鼠标或 `Esc` 停止，到底自动停止。分段存储新增内容，预览只绘制最新部分，并显示帧数与像素尺寸。停止后支持复制（`Ctrl+C` / `Enter`）、保存（`Ctrl+S`）、另存为（`Ctrl+Shift+S`）和钉图（`F3`）；保存失败会保留窗口与长图，可重试或更换位置
 - **截图历史**：每次复制 / 保存 / 钉图都会存入历史（默认保留 20 张）；托盘「最近截图」快速复制，「历史记录…」窗口可复制、钉图、打开文件夹、清空
 - **文字识别（OCR）**：框选后点工具条「识别文字」或按 `O`，也可在钉图右键菜单中识别。默认使用 RapidOCR（PP-OCRv4 ONNX，适合中文和界面混排）；可在设置里改回 Windows 系统 OCR。模型约 16 MB，不随安装包附带，首次识别或在设置中下载。结果可编辑、保留换行、一键复制
-- **识别并翻译**：工具条「识别文字」旁的「识别并翻译」，或全局热键 `F`（设置 → 常规可改，与截图 / 录屏冲突时会提示）。框选后一次完成识别，并按文字语言自动翻译。翻译未开启、或 AI 未配好且没有 MyMemory 兜底时，仍显示识别结果并说明原因。已是目标语言、无正文、以及本次识别里的译文缓存同样生效，不会多打请求
+- **识别并翻译**：工具条「识别文字」旁的「识别并翻译」，或全局热键 `Alt+F`（设置 → 常规可改，与截图 / 录屏冲突时会提示）。框选后一次完成识别，并按文字语言自动翻译。翻译未开启、或 AI 未配好且没有 MyMemory 兜底时，仍显示识别结果并说明原因。已是目标语言、无正文、以及本次识别里的译文缓存同样生效，不会多打请求
 - **OCR 结果翻译**：识别面板可一键译成中文或英文（自动判断方向）。在设置中填写 OpenAI 兼容接口的地址、密钥和模型后优先走 AI；未配置或调用失败时使用 MyMemory（无需密钥）。密钥用 Windows DPAPI 加密保存在本机，不会写入日志。设置 → 截图中可关闭联网翻译；支持还原原文与失败提示
 - **二维码 / 条码识别**：框选后点「识别二维码」或按 `Q`（钉图右键菜单同样可用）；支持 QR、Data Matrix、PDF417、EAN、Code128 等；识别到网址时可确认后在浏览器打开
 - **取色器**：托盘「取色」，在多显示器上用放大镜定位，点击或 `C` 复制颜色；`[` / `]` 或滚轮切换格式（不占用 `Tab`）。支持 `#4F6BFF` / `#4f6bff` / `#4F6BFFFF`、`rgb(...)` / `rgba(...)`、`79, 107, 255`、`hsl(...)` / `hsv(...)`、Windows `0xBBGGRR`；默认格式可在设置里改
@@ -54,7 +55,7 @@
 | `L` | 对选区进行滚动长截图 |
 | `O` | 识别选区文字（OCR） |
 | `Ctrl+Alt+D` | 识别选区文字后提问（截图秒答，全局热键，可在设置中修改；未框选时会提示） |
-| `F` | 识别选区文字并自动翻译（全局热键，可在设置中修改；未框选时会提示） |
+| `Alt+F` | 识别选区文字并自动翻译（全局热键，可在设置中修改；未框选时会提示） |
 | `Q` | 识别选区二维码 / 条码 |
 | `Ctrl+S` | 快速保存到设置的文件夹（不弹窗） |
 | `Ctrl+Shift+S` | 另存为… |
@@ -133,7 +134,7 @@ Invoke-WebRequest "$base/paddle/PP-OCRv4/rec/ch_PP-OCRv4_rec_mobile/ppocr_keys_v
 
 ## 下载
 
-**GitHub 0.7.4** · [安装包](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.4/QingYing-0.7.4-windows-x64-setup.exe) · [免安装 ZIP](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.4/QingYing-0.7.4-windows-x64-portable.zip) · [SHA256 校验和](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.4/SHA256SUMS-0.7.4-x64.txt)
+**GitHub 0.7.5** · [安装包](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.5/QingYing-0.7.5-windows-x64-setup.exe) · [免安装 ZIP](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.5/QingYing-0.7.5-windows-x64-portable.zip) · [SHA256 校验和](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.5/SHA256SUMS-0.7.5-x64.txt)
 
 **国内下载（Gitee 0.7.3）**
 
@@ -217,12 +218,13 @@ docs/design/          UI 设计稿与规范
 QingYing (青影) is a simple, good-looking screenshot tool for Windows: an indigo accent (`#4F6BFF`), a floating rounded toolbar, and secondary options only when you need them.
 
 **Features**
-- Tray app with global hotkeys (capture `Ctrl+Alt+A`, record `Ctrl+Alt+R`, recognize-and-translate `F`, all configurable with conflict detection)
+- Configurable global shortcuts for capture `Ctrl+Alt+A`, recording `Ctrl+Alt+R`, recognition and translation `Alt+F`, and Ask `Ctrl+Alt+D`. Shortcuts require a modifier. Conflicting shortcuts stay unassigned.
 - Region capture that freezes every monitor at native DPI, detects windows and controls (`Tab`), and shows a pixel magnifier (`[`/`]` or wheel cycles color formats while picking)
+- Optional mouse pointer in regular, delayed and timed screenshots. Turn it on under Settings → Capture. Scrolling screenshots exclude the pointer, and recording has its own setting.
 - Annotations: rectangle, ellipse, arrow, pen, text, mosaic, and numbered steps, with undo and redo
 - Output: copy, quick save (`Ctrl+S`), save as, and pin to desktop (`F3`); pins can be zoomed, made translucent, rotated, and flipped
 - Scrolling capture (`L`) with static fixed header/footer handling, incremental image buffering and a live size/frame counter; copy (`Ctrl+C` / Enter), save (`Ctrl+S`), save as (`Ctrl+Shift+S`) or pin (`F3`) after capture. Failed saves keep the image available for retry. Delayed capture and capture history are also supported.
-- Offline OCR (`O`): RapidOCR (PP-OCRv4 ONNX, models downloaded on first use, about 16 MB) with Windows.Media.Ocr as fallback. Optional translation via an OpenAI-compatible API (base URL, key and model in Settings; key stored with DPAPI, never logged) or MyMemory when AI is not configured. The toolbar action “Recognize and translate”, or the global hotkey `F`, runs OCR and then translates in one step. QR / barcode scanning (`Q`, via ZXing-cpp)
+- Offline OCR (`O`): RapidOCR (PP-OCRv4 ONNX, models downloaded on first use, about 16 MB) with Windows.Media.Ocr as fallback. Optional translation via an OpenAI-compatible API (base URL, key and model in Settings; key stored with DPAPI, never logged) or MyMemory when AI is not configured. The toolbar action “Recognize and translate”, or the global hotkey `Alt+F`, runs OCR and then translates in one step. QR / barcode scanning (`Q`, via ZXing-cpp)
 - Color picker, plus MP4 / GIF screen recording (Desktop Duplication with GDI fallback)
 - Re-annotate a pin (`E`) or a history item; default tool and color; timed full-screen capture
 - Light, dark, or follow-system themes
@@ -231,7 +233,7 @@ QingYing (青影) is a simple, good-looking screenshot tool for Windows: an indi
 - Auto-update with release notes and SHA-256 verification; the portable build opens the release page instead
 - Optional upload (off by default): SM.MS, Imgur, or custom HTTP multipart. The link is copied to the clipboard, and secrets are encrypted with Windows DPAPI.
 
-**GitHub 0.7.4** · [Setup](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.4/QingYing-0.7.4-windows-x64-setup.exe) · [Portable ZIP](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.4/QingYing-0.7.4-windows-x64-portable.zip) · [SHA256 checksums](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.4/SHA256SUMS-0.7.4-x64.txt)
+**GitHub 0.7.5** · [Setup](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.5/QingYing-0.7.5-windows-x64-setup.exe) · [Portable ZIP](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.5/QingYing-0.7.5-windows-x64-portable.zip) · [SHA256 checksums](https://github.com/nullTerminatedCat/QingYing/releases/download/v0.7.5/SHA256SUMS-0.7.5-x64.txt)
 
 **Download in China (Gitee 0.7.3)**
 - Setup: [QingYing-0.7.3-windows-x64-setup.exe](https://gitee.com/liner123/qing-ying/releases/download/v0.7.3/QingYing-0.7.3-windows-x64-setup.exe)

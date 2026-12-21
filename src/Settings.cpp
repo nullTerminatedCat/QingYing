@@ -29,9 +29,7 @@ QKeySequence defaultHotkey() { return QKeySequence(QStringLiteral("Ctrl+Alt+A"))
 
 QKeySequence hotkey()
 {
-    const QString s = store().value("hotkey", defaultHotkey().toString()).toString();
-    QKeySequence k(s);
-    return k.isEmpty() ? defaultHotkey() : k;
+    return QKeySequence(store().value("hotkey", defaultHotkey().toString()).toString());
 }
 void setHotkey(const QKeySequence& seq) { store().setValue("hotkey", seq.toString()); }
 
@@ -39,20 +37,15 @@ QKeySequence defaultRecordHotkey() { return QKeySequence(QStringLiteral("Ctrl+Al
 
 QKeySequence recordHotkey()
 {
-    const QString s = store().value("recordHotkey", defaultRecordHotkey().toString()).toString();
-    QKeySequence k(s);
-    return k.isEmpty() ? defaultRecordHotkey() : k;
+    return QKeySequence(store().value("recordHotkey", defaultRecordHotkey().toString()).toString());
 }
 void setRecordHotkey(const QKeySequence& seq) { store().setValue("recordHotkey", seq.toString()); }
 
-QKeySequence defaultOcrTranslateHotkey() { return QKeySequence(Qt::Key_F); }
+QKeySequence defaultOcrTranslateHotkey() { return QKeySequence(QStringLiteral("Alt+F")); }
 
 QKeySequence ocrTranslateHotkey()
 {
-    // 键不存在或为空时才用出厂默认；已写入的自定义热键（含旧的 Ctrl+Alt+T）保持不变
-    const QString s = store().value("ocrTranslateHotkey", defaultOcrTranslateHotkey().toString()).toString();
-    QKeySequence k(s);
-    return k.isEmpty() ? defaultOcrTranslateHotkey() : k;
+    return QKeySequence(store().value("ocrTranslateHotkey", defaultOcrTranslateHotkey().toString()).toString());
 }
 void setOcrTranslateHotkey(const QKeySequence& seq) { store().setValue("ocrTranslateHotkey", seq.toString()); }
 
@@ -60,9 +53,7 @@ QKeySequence defaultAskHotkey() { return QKeySequence(QStringLiteral("Ctrl+Alt+D
 
 QKeySequence askHotkey()
 {
-    const QString s = store().value("askHotkey", defaultAskHotkey().toString()).toString();
-    QKeySequence k(s);
-    return k.isEmpty() ? defaultAskHotkey() : k;
+    return QKeySequence(store().value("askHotkey", defaultAskHotkey().toString()).toString());
 }
 void setAskHotkey(const QKeySequence& seq) { store().setValue("askHotkey", seq.toString()); }
 
@@ -106,6 +97,8 @@ QString defaultAction()
     return (a == QLatin1String("save") || a == QLatin1String("pin")) ? a : QStringLiteral("copy");
 }
 void setDefaultAction(const QString& a) { store().setValue("defaultAction", a); }
+bool captureCursor() { return store().value("captureCursor", false).toBool(); }
+void setCaptureCursor(bool on) { store().setValue("captureCursor", on); }
 
 int recordFps()
 {

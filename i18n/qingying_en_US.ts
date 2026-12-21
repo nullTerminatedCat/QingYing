@@ -681,6 +681,14 @@ Actual: %2</translation>
         <translation>Capture done</translation>
     </message>
     <message>
+        <source>截图时包含鼠标指针</source>
+        <translation>Include mouse pointer in screenshots</translation>
+    </message>
+    <message>
+        <source>保留截图开始时的指针位置，滚动长截图除外</source>
+        <translation>Keep the pointer where it was when capture started. Excludes scrolling screenshots.</translation>
+    </message>
+    <message>
         <location filename="../src/App.cpp" line="+65"/>
         <source>截图已保存</source>
         <translation>Screenshot saved</translation>
@@ -1196,10 +1204,6 @@ Actual: %2</translation>
         <translation>Needs Ctrl / Alt / Shift / Win plus a letter, digit, or function key</translation>
     </message>
     <message>
-        <source>请使用字母、数字或功能键，修饰键可选</source>
-        <translation>Use a letter, digit, or function key; a modifier is optional</translation>
-    </message>
-    <message>
         <location filename="../src/App.cpp" line="+49"/>
         <location line="+411"/>
         <location filename="../src/CaptureOverlay.cpp" line="-378"/>
@@ -1260,8 +1264,8 @@ Actual: %2</translation>
     </message>
     <message>
         <location filename="../src/SettingsDialog.cpp" line="-148"/>
-        <source>%1 已被其他程序占用，请换一个组合</source>
-        <translation>%1 is in use by another app; try a different combination</translation>
+        <source>%1 已被占用，快捷键已清空。可在设置中重新指定。</source>
+        <translation>%1 is in use. The shortcut was cleared. You can assign a new one in Settings.</translation>
     </message>
     <message>
         <location line="+333"/>
@@ -1465,8 +1469,8 @@ Actual: %2</translation>
     </message>
     <message>
         <location line="-63"/>
-        <source>点击后按下新的组合键，Esc 取消</source>
-        <translation>Click, then press a new combination; Esc cancels</translation>
+        <source>点击后按下组合键，Esc 取消，退格键或 Delete 清空</source>
+        <translation>Click and press a combination. Esc cancels. Backspace or Delete clears it.</translation>
     </message>
     <message>
         <location line="+372"/>
@@ -1743,8 +1747,8 @@ Press the capture hotkey or click the tray icon to take one</translation>
         <translation>Cannot match the recognize-and-translate hotkey</translation>
     </message>
     <message>
-        <source>框选后识别文字并自动翻译。翻译未开启或调用失败时仍完成识别并提示。默认 F</source>
-        <translation>After you select a region, recognize the text and translate it. If translation is off or the call fails, recognition still finishes and the reason is shown. Default: F</translation>
+        <source>框选后识别文字并自动翻译。翻译未开启或调用失败时仍完成识别并提示。默认 Alt+F</source>
+        <translation>Recognize and translate the selected text. If translation is off or fails, you still get the recognized text. Default shortcut is Alt+F.</translation>
     </message>
     <message>
         <source>识别并翻译热键冲突</source>

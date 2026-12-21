@@ -53,9 +53,17 @@ bool HotkeyManager::toNative(const QKeySequence& seq, unsigned& mods, unsigned& 
     return true;
 }
 
+bool HotkeyManager::isCombination(const QKeySequence& seq)
+{
+    unsigned mods = 0, vk = 0;
+    return seq.count() == 1 && toNative(seq, mods, vk) && mods != 0;
+}
+
 bool HotkeyManager::setHotkey(const QKeySequence& seq)
 {
+    if (m_registered && seq == m_seq) return true;
     unregister();
+    if (seq.isEmpty()) return true;
     unsigned mods = 0, vk = 0;
     if (!toNative(seq, mods, vk)) return false;
     m_registered = RegisterHotKey(nullptr, kId, mods | MOD_NOREPEAT, vk) != FALSE;
@@ -67,13 +75,14 @@ void HotkeyManager::unregister()
 {
     if (m_registered) UnregisterHotKey(nullptr, kId);
     m_registered = false;
+    m_seq = QKeySequence();
 }
 
 bool HotkeyManager::nativeEventFilter(const QByteArray& eventType, void* message, qintptr*)
 {
     if (eventType != "windows_generic_MSG") return false;
     const MSG* msg = static_cast<const MSG*>(message);
-    if (msg->message == WM_HOTKEY && int(msg->wParam) == kId) {
+    if (m_registered && msg->message == WM_HOTKEY && int(msg->wParam) == kId) {
         emit activated();
         return true;
     }

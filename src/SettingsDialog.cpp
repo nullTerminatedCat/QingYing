@@ -466,162 +466,58 @@ QWidget* SettingsDialog::buildGeneral()
     QVBoxLayout* b;
     QWidget* w = makePage(QCoreApplication::translate("QingYing", "常规"), QCoreApplication::translate("QingYing", "快捷键、启动与历史记录"), b);
     Card c = addCard(b, QCoreApplication::translate("QingYing", "快捷键"));
-    m_hotkey = new HotkeyEdit;
-    m_hotkey->setSequence(Settings::hotkey());
-    auto* reset = new QPushButton(QCoreApplication::translate("QingYing", "恢复默认"));
-    addRow(c, QCoreApplication::translate("QingYing", "截图"), QCoreApplication::translate("QingYing", "点击后按下新的组合键，Esc 取消"), hbox({m_hotkey, reset}, -1), false, &m_hotkeyHint);
-    auto tryApplyCapture = [this](QKeySequence k) {
-        if (k.isEmpty()) k = Settings::defaultHotkey();
-        unsigned m = 0, v = 0;
-        if (!HotkeyManager::toNative(k, m, v) || m == 0) {
-            setStatus(m_hotkeyHint, QCoreApplication::translate("QingYing", "需要包含 Ctrl / Alt / Shift / Win 之一，并使用字母、数字或功能键"), true);
-            return;
-        }
-        if (k == Settings::recordHotkey()) {
-            setStatus(m_hotkeyHint, QCoreApplication::translate("QingYing", "不能与录屏热键相同"), true);
-            return;
-        }
-        if (k == Settings::ocrTranslateHotkey()) {
-            setStatus(m_hotkeyHint, QCoreApplication::translate("QingYing", "不能与识别并翻译热键相同"), true);
-            return;
-        }
-        if (k == Settings::askHotkey()) {
-            setStatus(m_hotkeyHint, QCoreApplication::translate("QingYing", "不能与截图秒答热键相同"), true);
-            return;
-        }
-        if (!m_applyCapture || !m_applyCapture(k)) {
-            setStatus(m_hotkeyHint, QCoreApplication::translate("QingYing", "%1 已被其他程序占用，请换一个组合").arg(k.toString(QKeySequence::NativeText)), true);
-            return;
-        }
-        Settings::setHotkey(k);
-        m_hotkey->setSequence(k);
-        setStatus(m_hotkeyHint, QCoreApplication::translate("QingYing", "已生效：%1").arg(k.toString(QKeySequence::NativeText)), false);
-        emit changed();
+    auto addHotkey = [this, &c](const QString& label, const QString& hint, QKeySequence (*read)(),
+                                const QKeySequence& defaultKey, const std::function<bool(const QKeySequence&)>& apply,
+                                void (*save)(const QKeySequence&)) {
+        auto* edit = new HotkeyEdit;
+        edit->setSequence(read());
+        auto* reset = new QPushButton(QCoreApplication::translate("QingYing", "恢复默认"));
+        QLabel* status = nullptr;
+        addRow(c, label, hint, hbox({edit, reset}, -1), false, &status);
+        auto tryApply = [this, edit, status, apply, save, hint](const QKeySequence& k) {
+            if (!k.isEmpty() && !HotkeyManager::isCombination(k)) {
+                setStatus(status, QCoreApplication::translate("QingYing", "需要包含 Ctrl / Alt / Shift / Win 之一，并使用字母、数字或功能键"), true);
+                return;
+            }
+            const bool ok = apply && apply(k);
+            const QKeySequence bound = ok ? k : QKeySequence();
+            save(bound);
+            edit->setSequence(bound);
+            const QString text = k.toString(QKeySequence::NativeText);
+            if (!ok)
+                setStatus(status, QCoreApplication::translate("QingYing", "%1 已被占用，快捷键已清空。可在设置中重新指定。").arg(text), true);
+            else
+                setStatus(status, k.isEmpty() ? hint : QCoreApplication::translate("QingYing", "已生效：%1").arg(text), false);
+            emit changed();
+        };
+        connect(edit, &HotkeyEdit::recordingChanged, this, [this](bool on) {
+            if (m_suspend) m_suspend(on);
+            if (!on) emit hotkeysResumed();
+        });
+        connect(this, &SettingsDialog::hotkeysResumed, edit, [this, edit, status, read, hint] {
+            // 录入期间其他程序可能占用了原快捷键。
+            const auto key = read();
+            if (edit->sequence() == key) return;
+            edit->setSequence(key);
+            setStatus(status, hint, false);
+        });
+        connect(edit, &HotkeyEdit::recorded, this, tryApply);
+        connect(reset, &QPushButton::clicked, this, [tryApply, defaultKey] { tryApply(defaultKey); });
+        return edit;
     };
-    connect(m_hotkey, &HotkeyEdit::recordingChanged, this, [this](bool on) {
-        if (m_suspend) m_suspend(on);
-    });
-    connect(m_hotkey, &HotkeyEdit::recorded, this, tryApplyCapture);
-    connect(reset, &QPushButton::clicked, this, [tryApplyCapture] { tryApplyCapture(Settings::defaultHotkey()); });
-
-    m_recordHotkey = new HotkeyEdit;
-    m_recordHotkey->setSequence(Settings::recordHotkey());
-    auto* resetRec = new QPushButton(QCoreApplication::translate("QingYing", "恢复默认"));
-    addRow(c, QCoreApplication::translate("QingYing", "录屏"), QCoreApplication::translate("QingYing", "开始框选录制；录制中再次按下可停止保存"), hbox({m_recordHotkey, resetRec}, -1), false, &m_recordHotkeyHint);
-    auto tryApplyRecord = [this](QKeySequence k) {
-        if (k.isEmpty()) k = Settings::defaultRecordHotkey();
-        unsigned m = 0, v = 0;
-        if (!HotkeyManager::toNative(k, m, v) || m == 0) {
-            setStatus(m_recordHotkeyHint, QCoreApplication::translate("QingYing", "需要包含 Ctrl / Alt / Shift / Win 之一，并使用字母、数字或功能键"), true);
-            return;
-        }
-        if (k == Settings::hotkey()) {
-            setStatus(m_recordHotkeyHint, QCoreApplication::translate("QingYing", "不能与截图热键相同"), true);
-            return;
-        }
-        if (k == Settings::ocrTranslateHotkey()) {
-            setStatus(m_recordHotkeyHint, QCoreApplication::translate("QingYing", "不能与识别并翻译热键相同"), true);
-            return;
-        }
-        if (k == Settings::askHotkey()) {
-            setStatus(m_recordHotkeyHint, QCoreApplication::translate("QingYing", "不能与截图秒答热键相同"), true);
-            return;
-        }
-        if (!m_applyRecord || !m_applyRecord(k)) {
-            setStatus(m_recordHotkeyHint, QCoreApplication::translate("QingYing", "%1 已被其他程序占用，请换一个组合").arg(k.toString(QKeySequence::NativeText)), true);
-            return;
-        }
-        Settings::setRecordHotkey(k);
-        m_recordHotkey->setSequence(k);
-        setStatus(m_recordHotkeyHint, QCoreApplication::translate("QingYing", "已生效：%1").arg(k.toString(QKeySequence::NativeText)), false);
-        emit changed();
-    };
-    connect(m_recordHotkey, &HotkeyEdit::recordingChanged, this, [this](bool on) {
-        if (m_suspend) m_suspend(on);
-    });
-    connect(m_recordHotkey, &HotkeyEdit::recorded, this, tryApplyRecord);
-    connect(resetRec, &QPushButton::clicked, this, [tryApplyRecord] { tryApplyRecord(Settings::defaultRecordHotkey()); });
-
-    m_ocrTrHotkey = new HotkeyEdit;
-    m_ocrTrHotkey->setSequence(Settings::ocrTranslateHotkey());
-    auto* resetOcrTr = new QPushButton(QCoreApplication::translate("QingYing", "恢复默认"));
-    addRow(c, QCoreApplication::translate("QingYing", "识别并翻译"),
-           QCoreApplication::translate("QingYing", "框选后识别文字并自动翻译。翻译未开启或调用失败时仍完成识别并提示。默认 F"),
-           hbox({m_ocrTrHotkey, resetOcrTr}, -1), false, &m_ocrTrHotkeyHint);
-    auto tryApplyOcrTr = [this](QKeySequence k) {
-        if (k.isEmpty()) k = Settings::defaultOcrTranslateHotkey();
-        unsigned m = 0, v = 0;
-        // 出厂默认是单键 F，允许不带修饰键；截图 / 录屏仍要求组合键
-        if (!HotkeyManager::toNative(k, m, v)) {
-            setStatus(m_ocrTrHotkeyHint, QCoreApplication::translate("QingYing", "请使用字母、数字或功能键，修饰键可选"), true);
-            return;
-        }
-        if (k == Settings::hotkey()) {
-            setStatus(m_ocrTrHotkeyHint, QCoreApplication::translate("QingYing", "不能与截图热键相同"), true);
-            return;
-        }
-        if (k == Settings::recordHotkey()) {
-            setStatus(m_ocrTrHotkeyHint, QCoreApplication::translate("QingYing", "不能与录屏热键相同"), true);
-            return;
-        }
-        if (k == Settings::askHotkey()) {
-            setStatus(m_ocrTrHotkeyHint, QCoreApplication::translate("QingYing", "不能与截图秒答热键相同"), true);
-            return;
-        }
-        if (!m_applyOcrTranslate || !m_applyOcrTranslate(k)) {
-            setStatus(m_ocrTrHotkeyHint, QCoreApplication::translate("QingYing", "%1 已被其他程序占用，请换一个组合").arg(k.toString(QKeySequence::NativeText)), true);
-            return;
-        }
-        Settings::setOcrTranslateHotkey(k);
-        m_ocrTrHotkey->setSequence(k);
-        setStatus(m_ocrTrHotkeyHint, QCoreApplication::translate("QingYing", "已生效：%1").arg(k.toString(QKeySequence::NativeText)), false);
-        emit changed();
-    };
-    connect(m_ocrTrHotkey, &HotkeyEdit::recordingChanged, this, [this](bool on) {
-        if (m_suspend) m_suspend(on);
-    });
-    connect(m_ocrTrHotkey, &HotkeyEdit::recorded, this, tryApplyOcrTr);
-    connect(resetOcrTr, &QPushButton::clicked, this, [tryApplyOcrTr] { tryApplyOcrTr(Settings::defaultOcrTranslateHotkey()); });
-
-    m_askHotkey = new HotkeyEdit;
-    m_askHotkey->setSequence(Settings::askHotkey());
-    auto* resetAsk = new QPushButton(QCoreApplication::translate("QingYing", "恢复默认"));
-    addRow(c, QCoreApplication::translate("QingYing", "截图秒答"),
-           QCoreApplication::translate("QingYing", "框选后识别文字，再针对内容提问。没有文字不会请求 AI。默认 Ctrl+Alt+D。"),
-           hbox({m_askHotkey, resetAsk}, -1), false, &m_askHotkeyHint);
-    auto tryApplyAsk = [this](QKeySequence k) {
-        if (k.isEmpty()) k = Settings::defaultAskHotkey();
-        unsigned m = 0, v = 0;
-        if (!HotkeyManager::toNative(k, m, v) || m == 0) {
-            setStatus(m_askHotkeyHint, QCoreApplication::translate("QingYing", "需要包含 Ctrl / Alt / Shift / Win 之一，并使用字母、数字或功能键"), true);
-            return;
-        }
-        if (k == Settings::hotkey()) {
-            setStatus(m_askHotkeyHint, QCoreApplication::translate("QingYing", "不能与截图热键相同"), true);
-            return;
-        }
-        if (k == Settings::recordHotkey()) {
-            setStatus(m_askHotkeyHint, QCoreApplication::translate("QingYing", "不能与录屏热键相同"), true);
-            return;
-        }
-        if (k == Settings::ocrTranslateHotkey()) {
-            setStatus(m_askHotkeyHint, QCoreApplication::translate("QingYing", "不能与识别并翻译热键相同"), true);
-            return;
-        }
-        if (!m_applyAsk || !m_applyAsk(k)) {
-            setStatus(m_askHotkeyHint, QCoreApplication::translate("QingYing", "%1 已被其他程序占用，请换一个组合").arg(k.toString(QKeySequence::NativeText)), true);
-            return;
-        }
-        Settings::setAskHotkey(k);
-        m_askHotkey->setSequence(k);
-        setStatus(m_askHotkeyHint, QCoreApplication::translate("QingYing", "已生效：%1").arg(k.toString(QKeySequence::NativeText)), false);
-        emit changed();
-    };
-    connect(m_askHotkey, &HotkeyEdit::recordingChanged, this, [this](bool on) {
-        if (m_suspend) m_suspend(on);
-    });
-    connect(m_askHotkey, &HotkeyEdit::recorded, this, tryApplyAsk);
-    connect(resetAsk, &QPushButton::clicked, this, [tryApplyAsk] { tryApplyAsk(Settings::defaultAskHotkey()); });
+    m_hotkey = addHotkey(QCoreApplication::translate("QingYing", "截图"),
+                         QCoreApplication::translate("QingYing", "点击后按下组合键，Esc 取消，退格键或 Delete 清空"),
+                         Settings::hotkey, Settings::defaultHotkey(), m_applyCapture, Settings::setHotkey);
+    m_recordHotkey = addHotkey(QCoreApplication::translate("QingYing", "录屏"),
+                               QCoreApplication::translate("QingYing", "开始框选录制；录制中再次按下可停止保存"),
+                               Settings::recordHotkey, Settings::defaultRecordHotkey(), m_applyRecord, Settings::setRecordHotkey);
+    m_ocrTrHotkey = addHotkey(QCoreApplication::translate("QingYing", "识别并翻译"),
+                              QCoreApplication::translate("QingYing", "框选后识别文字并自动翻译。翻译未开启或调用失败时仍完成识别并提示。默认 Alt+F"),
+                              Settings::ocrTranslateHotkey, Settings::defaultOcrTranslateHotkey(), m_applyOcrTranslate,
+                              Settings::setOcrTranslateHotkey);
+    m_askHotkey = addHotkey(QCoreApplication::translate("QingYing", "截图秒答"),
+                            QCoreApplication::translate("QingYing", "框选后识别文字，再针对内容提问。没有文字不会请求 AI。默认 Ctrl+Alt+D。"),
+                            Settings::askHotkey, Settings::defaultAskHotkey(), m_applyAsk, Settings::setAskHotkey);
 
     c = addCard(b, QCoreApplication::translate("QingYing", "启动"));
     addRow(c, QCoreApplication::translate("QingYing", "开机自动启动"), QCoreApplication::translate("QingYing", "登录 Windows 后在托盘中待命"), toggle(Settings::autostart(), [this](bool on) {
@@ -721,7 +617,13 @@ QWidget* SettingsDialog::buildCapture()
         Settings::setDefaultAction(kActions.value(i, kActions[0]));
         emit changed();
     });
-        auto* cf = new QComboBox;
+    addRow(c, QCoreApplication::translate("QingYing", "截图时包含鼠标指针"),
+           QCoreApplication::translate("QingYing", "保留截图开始时的指针位置，滚动长截图除外"),
+           toggle(Settings::captureCursor(), [this](bool on) {
+               Settings::setCaptureCursor(on);
+               emit changed();
+           }));
+    auto* cf = new QComboBox;
     cf->addItem(QCoreApplication::translate("QingYing", "#4F6BFF（HEX 大写）"), QStringLiteral("hex"));
     cf->addItem(QCoreApplication::translate("QingYing", "#4f6bff（HEX 小写）"), QStringLiteral("hexlower"));
     cf->addItem(QStringLiteral("#4F6BFFFF（HEXA）"), QStringLiteral("hexa"));

@@ -3,10 +3,28 @@
 #include <QGuiApplication>
 #include <QScreen>
 #include <QtGui/qscreen_platform.h>
-#include <windows.h>
 
 namespace ScreenGrabber {
-QImage grab(const QRect& r)
+CursorSnapshot CursorSnapshot::current()
+{
+    CURSORINFO ci{};
+    ci.cbSize = sizeof(ci);
+    if (!GetCursorInfo(&ci) || !(ci.flags & CURSOR_SHOWING)) return {};
+    ICONINFO ii{};
+    if (!GetIconInfo(ci.hCursor, &ii)) return {};
+    if (ii.hbmMask) DeleteObject(ii.hbmMask);
+    if (ii.hbmColor) DeleteObject(ii.hbmColor);
+    return {ci.hCursor, QPoint(ci.ptScreenPos.x - int(ii.xHotspot), ci.ptScreenPos.y - int(ii.yHotspot))};
+}
+
+void CursorSnapshot::draw(HDC dc, const QPoint& origin) const
+{
+    if (!handle) return;
+    const QPoint pos = topLeft - origin;
+    DrawIconEx(dc, pos.x(), pos.y(), handle, 0, 0, 0, nullptr, DI_NORMAL);
+}
+
+QImage grab(const QRect& r, const CursorSnapshot& cursor)
 {
     if (r.isEmpty()) return {};
     HDC screen = GetDC(nullptr);
@@ -24,6 +42,7 @@ QImage grab(const QRect& r)
     if (bmp && bits) {
         HGDIOBJ old = SelectObject(mem, bmp);
         BitBlt(mem, 0, 0, r.width(), r.height(), screen, r.x(), r.y(), SRCCOPY | CAPTUREBLT);
+        cursor.draw(mem, r.topLeft());
         GdiFlush();
         QImage view(static_cast<const uchar*>(bits), r.width(), r.height(), r.width() * 4, QImage::Format_RGB32);
         out = view.copy();
